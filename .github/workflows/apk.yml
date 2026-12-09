@@ -1,0 +1,47 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Siapkan kunci tanda tangan
+        env:
+          KS: ${{ secrets.HM_KEYSTORE_B64 }}
+          KP: ${{ secrets.HM_KEY_PASS }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KP" ]; then echo "::warning::Secret HM_KEYSTORE_B64 dan HM_KEY_PASS belum diisi: hanya uji build (debug), tidak ada rilis."; echo "SIGN=0" >> "$GITHUB_ENV"; exit 0; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/hm.jks"; echo "SIGN=1" >> "$GITHUB_ENV"
+      - name: Uji build (tanpa kunci)
+        if: env.SIGN != '1'
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Build APK
+        if: env.SIGN == '1'
+        env:
+          KS_PATH: ${{ runner.temp }}/hm.jks
+          KS_PASS: ${{ secrets.HM_KEY_PASS }}
+          VCODE: ${{ github.run_number }}
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+      - name: Siapkan file
+        if: env.SIGN == '1'
+        run: cp app/build/outputs/apk/release/app-release.apk "ReklamasiHM-v1.0.${{ github.run_number }}.apk"
+      - uses: softprops/action-gh-release@v2
+        if: env.SIGN == '1'
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Reklamasi HM v1.0.${{ github.run_number }}
+          body: APK aplikasi Reklamasi HM (pembungkus aplikasi web). Unduh file .apk di bawah lalu pasang di HP Android.
+          files: ReklamasiHM-v1.0.${{ github.run_number }}.apk
+          make_latest: true

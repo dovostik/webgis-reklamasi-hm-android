@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+// Alamat aplikasi web yang dibungkus (Trusted Web Activity). Isi aplikasi selalu mengikuti versi web terbaru.
+def WEB_HOST = 'dovostik.github.io'
+def WEB_URL = 'https://dovostik.github.io/webgis-reklamasi-hm/'
+
+android {
+    namespace 'id.hamparanmulya.reklamasi'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'id.hamparanmulya.reklamasi'
+        minSdk 21
+        targetSdk 34
+        versionCode((System.getenv('VCODE') ?: '1') as int)
+        versionName "1.0.${System.getenv('VCODE') ?: '1'}"
+        manifestPlaceholders = [webHost: WEB_HOST, webUrl: WEB_URL]
+        resValue 'string', 'app_name', 'Reklamasi HM'
+        resValue 'string', 'asset_statements', "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${WEB_HOST}\\\"}}]"
+    }
+    signingConfigs {
+        release {
+            // kunci tanda tangan dari GitHub Secrets (HM_KEYSTORE_B64, HM_KEY_PASS); jangan disimpan di repo
+            storeFile System.getenv('KS_PATH') ? file(System.getenv('KS_PATH')) : null
+            storePassword System.getenv('KS_PASS')
+            keyAlias 'hm'
+            keyPassword System.getenv('KS_PASS')
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
