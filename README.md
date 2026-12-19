@@ -16,4 +16,4 @@ Simpan file kunci (.jks) dan kata sandinya baik-baik. Kunci yang sama wajib dipa
 aplikasi di HP harus dihapus dulu sebelum memasang APK dengan kunci baru.
 
 ## Layar penuh tanpa bilah alamat (opsional)
-Taruh `docs/assetlinks.json` di `https://dovostik.github.io/.well-known/assetlinks.json` (repo `dovostik.github.io`).
+`docs/assetlinks.json` sudah diterbitkan di `https://reklamasi-hm.pages.dev/.well-known/assetlinks.json` (dari repo aplikasi web).
